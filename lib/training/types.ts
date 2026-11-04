@@ -110,6 +110,8 @@ export type SessionLog = {
   date: string;
   startedAt: string;
   elapsedSeconds: number;
+  /** A quick workout: it counts, but its shorter sets don't move any targets. */
+  quick?: boolean;
   exercises: ExerciseLog[];
 };
 
@@ -137,6 +139,11 @@ export type TrainingData = {
   slots: Slot[];
   history: SessionMark[];
   last: Record<string, LastResult>;
+  /**
+   * Strength sessions are read from the most recent Lift Log rows only. When
+   * older rows exist, the earliest date that was read; otherwise absent.
+   */
+  liftsFrom?: string | null;
 };
 
 /** One exercise in one past workout, as recorded in the Lift Log. */

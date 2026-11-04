@@ -159,6 +159,7 @@ export function parseSessionLog(input: unknown): SessionLog {
     date: raw.date,
     startedAt: typeof raw.startedAt === "string" ? raw.startedAt.slice(0, 40) : new Date().toISOString(),
     elapsedSeconds: Math.round(number(raw.elapsedSeconds, 0, 6 * 3600, 0)),
+    ...(raw.quick === true ? { quick: true } : {}),
     exercises,
   };
 }

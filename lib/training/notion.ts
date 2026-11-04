@@ -519,7 +519,7 @@ async function readTraining(): Promise<TrainingResponse> {
   const [programmes, slotPages, recentLifts, backCare] = await Promise.all([
     activeProgrammes(dbs),
     activeSlots(dbs),
-    notion<{ results: Page[] }>(`/databases/${dbs.liftLog}/query`, {
+    notion<{ results: Page[]; has_more?: boolean }>(`/databases/${dbs.liftLog}/query`, {
       method: "POST",
       body: {
         page_size: 100,
@@ -582,6 +582,8 @@ async function readTraining(): Promise<TrainingResponse> {
       slots: slotPages.map(toSlot).filter((slot): slot is Slot => slot !== null),
       history,
       last,
+      // Older lifts weren't read: a streak reaching this far back may be longer.
+      liftsFrom: recentLifts.has_more ? (readDate(recentLifts.results.at(-1)!, "Date")?.slice(0, 10) ?? null) : null,
     },
   };
 }
@@ -821,7 +823,7 @@ export async function recordSession(session: SessionLog): Promise<{ rows: number
       const exercise = getExercise(log.exerciseId);
       const fresh = slot && slot.lastSession !== session.id;
       const decision = fresh
-        ? decide(slot, exercise, log, ladderFor(exercise, programme.equipment), { deload })
+        ? decide(slot, exercise, log, ladderFor(exercise, programme.equipment), { deload, quick: session.quick })
         : null;
 
       if (!written.has(log.exerciseId)) {
