@@ -47,7 +47,7 @@ export function decide(
   exercise: ExerciseDef,
   log: ExerciseLog,
   ladder: number[],
-  options: { deload?: boolean } = {},
+  options: { deload?: boolean; quick?: boolean } = {},
 ): Decision {
   const current: SlotState = {
     weight: slot.weight,
@@ -65,6 +65,10 @@ export function decide(
   const finding = exercise.load !== "none" && slot.weight === null;
   if (options.deload && !finding) {
     return { outcome: "hold", next: current, message: "Lighter week — back to your usual targets next week" };
+  }
+  // A quick workout keeps the habit going; its shorter sets say little about progress.
+  if (options.quick && !finding) {
+    return { outcome: "hold", next: current, message: "Quick workout — same targets next time" };
   }
 
   if (exercise.kind === "timed") {

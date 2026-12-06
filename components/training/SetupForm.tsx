@@ -264,7 +264,10 @@ export function SetupForm() {
           />
         </Row>
         {editing ? (
-          <CalendarLinks />
+          <>
+            <CalendarLinks />
+            <ShortcutLinks />
+          </>
         ) : (
           <p className="mt-3 text-xs text-white/40">
             Once your plan is created, you can add it to your phone&apos;s calendar from Plan settings.
@@ -362,6 +365,105 @@ function CalendarLinks() {
           and open it to import the repeating events once.
         </li>
       </ul>
+    </div>
+  );
+}
+
+/**
+ * The "you're home" reminder for iPhone Shortcuts: a private link that answers
+ * with today's plan as text, plus the steps to set the automation up.
+ */
+function ShortcutLinks() {
+  const [url, setUrl] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/nudge", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<{ path: string }>) : Promise.reject()))
+      .then(async (body) => {
+        // The phone's time zone goes in the link, so "today" is your today.
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const link = `${window.location.origin}${body.path}${zone ? `?tz=${encodeURIComponent(zone)}` : ""}`;
+        if (cancelled) return;
+        setUrl(link);
+        const text = await fetch(link, { cache: "no-store" }).then((response) => response.text());
+        if (!cancelled) setPreview(text);
+      })
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (failed) return <p className="mt-3 text-xs text-white/40">The Shortcuts link needs a connection — try again online.</p>;
+  if (!url) return null;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link", url);
+    }
+  };
+  const step = "text-white/70";
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)] p-3">
+      <p className="text-sm font-medium text-white">Remind me when I get home (iPhone)</p>
+      <p className="mt-1 text-xs text-white/50">
+        An iPhone Shortcuts automation reads this private link when you arrive home and shows today&apos;s
+        workout, your weights and your streak. It stays quiet once you&apos;ve trained, on rest days and after
+        10 pm.
+      </p>
+      <button
+        onClick={() => void copy()}
+        className="mt-3 w-full rounded-xl bg-[var(--color-rest)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)]"
+      >
+        {copied ? "Copied ✓" : "Copy the reminder link"}
+      </button>
+      <div className="mt-3 rounded-xl bg-black/30 px-3 py-2 text-xs">
+        <p className="text-white/40">It would say right now:</p>
+        <p className="mt-1 whitespace-pre-line text-white/80" data-testid="nudge-preview">
+          {preview === null ? "…" : preview || "Nothing — you're done for today, or it's a rest day."}
+        </p>
+      </div>
+      <ol className="mt-3 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-white/45">
+        <li>
+          Open <span className={step}>Shortcuts</span> → <span className={step}>Automation</span> →{" "}
+          <span className={step}>+</span> → <span className={step}>Arrive</span>. Choose your home, pick{" "}
+          <span className={step}>Run Immediately</span>, then <span className={step}>Next</span> →{" "}
+          <span className={step}>New Blank Automation</span>.
+        </li>
+        <li>
+          Add <span className={step}>Get Contents of URL</span> and paste the link you copied.
+        </li>
+        <li>
+          Add <span className={step}>If</span>: <span className={step}>Contents of URL</span>{" "}
+          <span className={step}>has any value</span>.
+        </li>
+        <li>
+          Inside it, add <span className={step}>Show Alert</span> with <span className={step}>Contents of URL</span>{" "}
+          as the message (keep the Cancel button on), then <span className={step}>Open URLs</span> with{" "}
+          <span className={step}>{window.location.origin}</span>.
+        </li>
+        <li>
+          Tap <span className={step}>Done</span>. Next time you walk in the door, tap OK to open the app, or
+          Cancel for later.
+        </li>
+      </ol>
+      <p className="mt-3 text-xs leading-relaxed text-white/45">
+        <span className="text-white/70">Ask Siri:</span> make a normal shortcut called &ldquo;What&apos;s my
+        workout&rdquo; with Get Contents of URL (this link) and Show Result, and Siri reads it out.
+      </p>
+      <p className="mt-2 text-xs leading-relaxed text-white/35">
+        Open URLs opens Safari, not the home-screen app, so Safari asks for your passcode the first time. Like
+        the calendar link, this link works without the passcode — don&apos;t share it.
+      </p>
     </div>
   );
 }

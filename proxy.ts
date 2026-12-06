@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { AUTH_COOKIE, FEED_PREFIX, lockSecret, passcodeToken, safeEqual } from "@/lib/auth";
+import { AUTH_COOKIE, FEED_PREFIX, lockSecret, NUDGE_PREFIX, passcodeToken, safeEqual } from "@/lib/auth";
 
 /** The passcode gate. Without APP_PASSCODE set, the app stays open as before. */
 export async function proxy(request: NextRequest) {
@@ -8,7 +8,12 @@ export async function proxy(request: NextRequest) {
   if (!passcode) return NextResponse.next();
 
   const { pathname, search } = request.nextUrl;
-  if (pathname === "/unlock" || pathname === "/api/unlock" || pathname.startsWith(FEED_PREFIX)) {
+  if (
+    pathname === "/unlock" ||
+    pathname === "/api/unlock" ||
+    pathname.startsWith(FEED_PREFIX) ||
+    pathname.startsWith(NUDGE_PREFIX)
+  ) {
     return NextResponse.next();
   }
 

@@ -323,6 +323,41 @@ the app, or in a review, reaches the calendar by itself.
 Anyone with the link can see your schedule and the app's address, nothing else. If a link gets
 out, change `APP_SECRET`; every old link stops working.
 
+### When you get home (iPhone Shortcuts)
+
+**Plan settings → Reminders → Remind me when I get home** gives a second private link. It
+answers with today's plan as plain text, for example:
+
+```
+Workout A today · about 30 min
+Goblet squat 6 kg, Floor press 5 kg each, One-arm row 6 kg + 2 more
+Short on time? The quick version takes about 16 min and still counts.
+🔥 3-week streak · this week 1 of 2
+```
+
+It offers a missed workout the day after, says so on back care days, and answers with nothing
+once you've trained, on rest days and after 10 pm, so the shortcut can stay quiet. The link
+carries your phone's time zone (`?tz=Asia/Jakarta`) so "today" is your today.
+
+Set it up as a Shortcuts automation: **Automation → + → Arrive** (your home, **Run
+Immediately**), then **Get Contents of URL** (the link) → **If** *Contents of URL has any
+value* → **Show Alert** (the contents) → **Open URLs** (the app). A plain shortcut with Get
+Contents of URL and **Show Result** lets you ask Siri "What's my workout?". Open URLs opens
+Safari rather than the home-screen app; iOS has no way to open an installed web app from a
+shortcut. The link works without the passcode and uses the same key as the calendar link.
+
+## Streaks and the quick version
+
+Today shows how many of this week's workouts are done and your streak: weeks in a row with every
+planned strength workout done. A catch-up on another day counts; the current week never breaks
+the streak while it's still going. Today reads the last 100 Lift Log rows, so a very long streak
+shows as "12+".
+
+**Short on time? Quick version** does the first three exercises (the main lifts), two sets
+each, with rests of a minute at most. It counts as that workout for the week and the rotation,
+but leaves every weight and target as it was: the next full workout picks up where you left
+off. A lift still finding its weight sets it as usual.
+
 ## Install it on your phone
 
 - **iPhone (Safari):** Share → **Add to Home Screen**.

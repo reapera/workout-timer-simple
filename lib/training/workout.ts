@@ -2,6 +2,18 @@ import { ladderFor, snapDown, snapNearest, stepDown } from "./equipment";
 import { getExercise, type ExerciseDef } from "./exercises";
 import { BACK_OFF, decide, MAX_DELOAD_DROP, workingSets, type Decision } from "./progression";
 import { inDeload } from "./schedule";
+
+/** A quick workout: the first few exercises (the main lifts), two sets each, shorter rests. */
+export const QUICK_EXERCISES = 3;
+export const QUICK_SETS = 2;
+export const QUICK_REST = 60;
+
+/** The exercises a quick workout keeps, cut down to its sets and rests. */
+export function quickSlots<T extends Pick<Slot, "sets" | "rest">>(slots: T[]): T[] {
+  return slots
+    .slice(0, QUICK_EXERCISES)
+    .map((slot) => ({ ...slot, sets: Math.min(slot.sets, QUICK_SETS), rest: Math.min(slot.rest, QUICK_REST) }));
+}
 import { setsForWeek, slotsFor, workoutTitle } from "./template";
 import type {
   BackFeel,
@@ -61,6 +73,8 @@ export type WorkoutState = {
   title?: string;
   /** A lighter week: one set fewer, ~10% less weight, and no progression. */
   deload?: boolean;
+  /** The quick version: just the first few exercises. It still counts as the workout. */
+  quick?: boolean;
   phase: Phase;
   index: number;
   /** When the current rest ends (epoch ms). */
@@ -130,11 +144,17 @@ export function createWorkout(options: {
   week: number;
   id: string;
   now: number;
+  quick?: boolean;
 }): WorkoutState {
   const { data, workout } = options;
   const deload = inDeload(data.programme, options.date);
-  const exercises = slotsFor(data.slots, workout).map((slot): ActiveExercise => {
-    const { sets, weight, finding } = plannedLoad(slot, data.programme, options.week, deload);
+  const slots = slotsFor(data.slots, workout);
+  // The rest are simply not done this time: their targets wait for the next full workout.
+  const chosen = options.quick ? quickSlots(slots) : slots;
+  const exercises = chosen.map((planned): ActiveExercise => {
+    const { sets, weight, finding } = plannedLoad(planned, data.programme, options.week, deload);
+    // The programme row as stored, so what's next is worked out from the real targets.
+    const slot = slots.find((candidate) => candidate.id === planned.id) ?? planned;
     return {
       slotId: slot.id,
       slot,
@@ -143,7 +163,7 @@ export function createWorkout(options: {
       repMin: slot.repMin,
       repMax: slot.repMax === null ? null : slot.repMax + slot.stretch,
       seconds: slot.seconds,
-      rest: slot.rest,
+      rest: planned.rest,
       weight,
       finding,
       last: data.last[slot.exerciseId] ?? null,
@@ -167,6 +187,7 @@ export function createWorkout(options: {
     equipment: data.programme.equipment,
     title: workoutTitle(data.programme, workout),
     deload,
+    quick: options.quick || undefined,
     phase: exercises.length ? "warmup" : "done",
     index: 0,
     restUntil: null,
@@ -274,6 +295,7 @@ export function toSessionLog(state: WorkoutState): SessionLog {
     date: state.date,
     startedAt: new Date(state.startedAt).toISOString(),
     elapsedSeconds: Math.max(0, Math.round((finishedAt - state.startedAt) / 1000)),
+    quick: state.quick || undefined,
     exercises: state.exercises.map((exercise) => ({
       slotId: exercise.slotId,
       exerciseId: exercise.exerciseId,
@@ -299,6 +321,7 @@ export function outcomes(state: WorkoutState): ExerciseOutcome[] {
     if (!exercise.sets.length) return { exercise, decision: null };
     const decision = decide(exercise.slot, definition, log.exercises[index], ladderFor(definition, state.equipment), {
       deload: state.deload,
+      quick: state.quick,
     });
     return { exercise, decision };
   });
@@ -338,7 +361,10 @@ export function applySession(data: TrainingData, session: SessionLog): TrainingD
     const log = done.find((candidate) => candidate.slotId === slot.id);
     if (!log) return slot;
     const exercise = getExercise(log.exerciseId);
-    const decision = decide(slot, exercise, log, ladderFor(exercise, data.programme.equipment), { deload });
+    const decision = decide(slot, exercise, log, ladderFor(exercise, data.programme.equipment), {
+      deload,
+      quick: session.quick,
+    });
     return { ...slot, ...decision.next, lastSession: session.id, lastDone: session.date };
   });
 

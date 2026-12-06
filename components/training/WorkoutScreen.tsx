@@ -173,6 +173,7 @@ function WorkoutHeader({ state, onEnd }: { state: WorkoutState; onEnd: () => voi
           <p className="truncate text-sm font-medium text-white/60">
             {state.title ?? `Workout ${state.workout}`}
             {state.deload && <span className="text-[var(--color-rest)]"> · Lighter week</span>}
+            {state.quick && <span className="text-[var(--color-prep)]"> · Quick</span>}
           </p>
           <p className="text-xs text-white/35">
             {state.phase === "warmup"

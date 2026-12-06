@@ -20,21 +20,18 @@ import {
 import { ladderFor, loadingFor, trimNumber } from "@/lib/training/equipment";
 import { getExercise, type ExerciseDef } from "@/lib/training/exercises";
 import { formatNextStep, formatPlates, formatTarget } from "@/lib/training/format";
+import { BACK_CARE_MINUTES, formatStreak, weeklyStreak } from "@/lib/training/nudge";
 import { nextStep } from "@/lib/training/progression";
 import { BACK_CARE, BACK_CARE_ROUTINE } from "@/lib/training/routines";
 import { reviewDue } from "@/lib/training/review";
 import { buildToday, inDeload, localDate, rotationFor } from "@/lib/training/schedule";
 import { estimateMinutes, slotsFor, workoutInitials, workoutName, workoutTitle } from "@/lib/training/template";
 import type { Equipment, Slot, TrainingData, WorkoutKey } from "@/lib/training/types";
-import { createWorkout, plannedLoad, type WorkoutState } from "@/lib/training/workout";
+import { createWorkout, plannedLoad, QUICK_EXERCISES, quickSlots, type WorkoutState } from "@/lib/training/workout";
 
 import { ExerciseThumb } from "./ExerciseImages";
 import { GuideSheet } from "./GuideSheet";
 import { WeekStrip } from "./WeekStrip";
-
-const BACK_CARE_MINUTES = Math.round(
-  (BACK_CARE.moves.reduce((sum, move) => sum + move.seconds, 0) + BACK_CARE.moves.length * 10) / 60,
-);
 
 function newSessionId(): string {
   try {
@@ -126,11 +123,11 @@ export function TodayScreen() {
             announcer.unlock();
             setRunningBackCare(true);
           }}
-          onStartWorkout={(workout, week) => {
+          onStartWorkout={(workout, week, quick) => {
             announcer.unlock();
             if (!(active && active.phase !== "done" && active.workout === workout)) {
               saveActiveWorkout(
-                createWorkout({ data: load.data, workout, date: today, week, id: newSessionId(), now: Date.now() }),
+                createWorkout({ data: load.data, workout, date: today, week, id: newSessionId(), now: Date.now(), quick }),
               );
             }
             router.push("/workout");
@@ -163,10 +160,11 @@ function Plan({
   active: WorkoutState | null;
   pending: number;
   onGuide: (exerciseId: string) => void;
-  onStartWorkout: (workout: WorkoutKey, week: number) => void;
+  onStartWorkout: (workout: WorkoutKey, week: number, quick?: boolean) => void;
   onStartBackCare: () => void;
 }) {
   const rotation = rotationFor(data.slots);
+  const streak = weeklyStreak(data.programme, data.history, today, data.liftsFrom ?? null);
   const plan = buildToday(data.programme, data.history, today, rotation);
   const { programme } = data;
   const title = (workout: WorkoutKey) => workoutTitle(programme, workout);
@@ -176,7 +174,12 @@ function Plan({
     plan.plan === "strength" ? "Strength day" : plan.plan === "backcare" ? "Back care day" : "Rest day";
   const resumable = active && active.phase !== "done" ? active : null;
 
-  const workoutCard = (workout: WorkoutKey, heading: string, action?: string, early?: string) => (
+  const workoutCard = (
+    workout: WorkoutKey,
+    heading: string,
+    action?: string,
+    options: { early?: string; quick?: boolean } = {},
+  ) => (
     <WorkoutCard
       data={data}
       workout={workout}
@@ -184,7 +187,10 @@ function Plan({
       deload={deload}
       heading={heading}
       onGuide={onGuide}
-      action={action ? { label: action, onClick: () => onStartWorkout(workout, plan.week), early } : undefined}
+      action={
+        action ? { label: action, onClick: () => onStartWorkout(workout, plan.week), early: options.early } : undefined
+      }
+      onQuick={options.quick ? () => onStartWorkout(workout, plan.week, true) : undefined}
     />
   );
   // On a day off, the next workout can be done now instead. Not after one today (one a day is
@@ -247,7 +253,12 @@ function Plan({
           (plan.doneStrength ? (
             <DoneCard title={`${title(plan.doneWorkout ?? plan.workout)} done`} next={plan.next} nextTitle={plan.next ? title(plan.next.workout) : null} />
           ) : (
-            workoutCard(plan.workout, "Today", resumable?.workout === plan.workout ? "Resume workout" : "Start workout")
+            workoutCard(
+              plan.workout,
+              "Today",
+              resumable?.workout === plan.workout ? "Resume workout" : "Start workout",
+              { quick: resumable?.workout !== plan.workout },
+            )
           ))}
 
         {plan.plan !== "strength" && plan.catchUp && !plan.doneStrength && (
@@ -310,13 +321,16 @@ function Plan({
             plan.next.workout,
             `Next · ${fullDay(plan.next.day)}`,
             canDoNextNow ? (resumable?.workout === plan.next.workout ? "Resume workout" : "Do it now") : undefined,
-            fullDay(plan.next.day),
+            { early: fullDay(plan.next.day) },
           )
         )}
       </div>
 
       <section className="mt-6">
-        <p className="mb-3 text-xs tracking-[0.15em] text-white/35 uppercase">This week</p>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <p className="text-xs tracking-[0.15em] text-white/35 uppercase">This week</p>
+          {streak.thisWeek.goal > 0 && <p className="text-xs text-white/55">{formatStreak(streak, { inWeek: true })}</p>}
+        </div>
         <WeekStrip
           strip={plan.strip}
           initials={workoutInitials(programme, rotation)}
@@ -357,6 +371,7 @@ function WorkoutCard({
   heading,
   onGuide,
   action,
+  onQuick,
 }: {
   data: TrainingData;
   workout: WorkoutKey;
@@ -366,6 +381,8 @@ function WorkoutCard({
   onGuide: (exerciseId: string) => void;
   /** `early`: the day this workout is planned for, when it's offered ahead of time. */
   action?: { label: string; onClick: () => void; early?: string };
+  /** Offers the quick version (the first few exercises) for a short day. */
+  onQuick?: () => void;
 }) {
   const slots = slotsFor(data.slots, workout);
   const minutes = estimateMinutes(slots, week, data.programme.level, deload);
@@ -436,6 +453,15 @@ function WorkoutCard({
             Doing it today moves the rest along: {action.early} gets the workout after this one.
           </p>
         </>
+      )}
+      {onQuick && slots.length > QUICK_EXERCISES && (
+        <button
+          onClick={onQuick}
+          className="mt-2 w-full rounded-2xl border border-[var(--color-line)] py-3 text-sm text-white/70 transition hover:bg-white/5"
+        >
+          Short on time? Quick version · {QUICK_EXERCISES} exercises, about{" "}
+          {estimateMinutes(quickSlots(slots), week, data.programme.level, deload)} min
+        </button>
       )}
     </section>
   );

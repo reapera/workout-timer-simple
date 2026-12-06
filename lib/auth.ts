@@ -42,6 +42,9 @@ export async function feedToken(secret: string): Promise<string> {
 /** Calendar feed paths skip the passcode gate; the route checks the token itself. */
 export const FEED_PREFIX = "/api/calendar/";
 
+/** The "you're home" reminder for iPhone Shortcuts: same token, same rules as the calendar feed. */
+export const NUDGE_PREFIX = "/api/nudge/";
+
 /** Constant-time string comparison, so response timing leaks nothing. */
 export function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
