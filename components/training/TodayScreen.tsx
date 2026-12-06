@@ -176,7 +176,7 @@ function Plan({
     plan.plan === "strength" ? "Strength day" : plan.plan === "backcare" ? "Back care day" : "Rest day";
   const resumable = active && active.phase !== "done" ? active : null;
 
-  const workoutCard = (workout: WorkoutKey, heading: string, action?: string) => (
+  const workoutCard = (workout: WorkoutKey, heading: string, action?: string, early?: string) => (
     <WorkoutCard
       data={data}
       workout={workout}
@@ -184,9 +184,12 @@ function Plan({
       deload={deload}
       heading={heading}
       onGuide={onGuide}
-      action={action ? { label: action, onClick: () => onStartWorkout(workout, plan.week) } : undefined}
+      action={action ? { label: action, onClick: () => onStartWorkout(workout, plan.week), early } : undefined}
     />
   );
+  // On a day off, the next workout can be done now instead. Not after one today (one a day is
+  // plenty), and not when the missed-workout card above already offers this same workout.
+  const canDoNextNow = !plan.doneStrength && !plan.catchUp;
 
   return (
     <div className="mt-1 flex flex-1 flex-col">
@@ -265,6 +268,15 @@ function Plan({
           </section>
         )}
 
+        {/* A workout done early, on a day off. */}
+        {plan.plan !== "strength" && plan.doneStrength && (
+          <DoneCard
+            title={`${title(plan.doneWorkout ?? plan.workout)} done`}
+            next={plan.next}
+            nextTitle={plan.next ? title(plan.next.workout) : null}
+          />
+        )}
+
         {plan.plan === "backcare" &&
           (plan.doneBackCare ? (
             <DoneCard title="Back care done" next={plan.next} nextTitle={plan.next ? title(plan.next.workout) : null} />
@@ -294,7 +306,12 @@ function Plan({
         )}
 
         {plan.next && (plan.plan !== "strength" || plan.doneStrength) && (
-          workoutCard(plan.next.workout, `Next · ${fullDay(plan.next.day)}`)
+          workoutCard(
+            plan.next.workout,
+            `Next · ${fullDay(plan.next.day)}`,
+            canDoNextNow ? (resumable?.workout === plan.next.workout ? "Resume workout" : "Do it now") : undefined,
+            fullDay(plan.next.day),
+          )
         )}
       </div>
 
@@ -347,11 +364,13 @@ function WorkoutCard({
   deload: boolean;
   heading: string;
   onGuide: (exerciseId: string) => void;
-  action?: { label: string; onClick: () => void };
+  /** `early`: the day this workout is planned for, when it's offered ahead of time. */
+  action?: { label: string; onClick: () => void; early?: string };
 }) {
   const slots = slotsFor(data.slots, workout);
   const minutes = estimateMinutes(slots, week, data.programme.level, deload);
-  const highlighted = Boolean(action);
+  // A workout brought forward is offered, not pushed: its card stays quiet.
+  const highlighted = Boolean(action) && !action?.early;
   const finding = slots.some((slot) => slot.weight === null && getExercise(slot.exerciseId).load !== "none");
 
   return (
@@ -397,13 +416,26 @@ function WorkoutCard({
         ))}
       </ul>
 
-      {action && (
+      {action && !action.early && (
         <button
           onClick={action.onClick}
           className="mt-4 w-full rounded-2xl bg-[var(--color-work)] py-4 text-lg font-bold tracking-tight text-[var(--color-ink)] shadow-[0_0_60px_-20px_var(--color-work)] transition active:scale-95"
         >
           {action.label}
         </button>
+      )}
+      {action?.early && (
+        <>
+          <button
+            onClick={action.onClick}
+            className="mt-4 w-full rounded-2xl border border-[var(--color-work)]/50 py-3 text-base font-semibold text-[var(--color-work)] transition hover:bg-[var(--color-work)]/10 active:scale-95"
+          >
+            {action.label}
+          </button>
+          <p className="mt-2 text-center text-xs text-white/40">
+            Doing it today moves the rest along: {action.early} gets the workout after this one.
+          </p>
+        </>
       )}
     </section>
   );
