@@ -216,6 +216,28 @@ through only those, and show what to load, e.g. *each end: 2.5 + 1.25*.
 Two matching dumbbells share the plates between them, so a single dumbbell (goblet squat,
 one-arm moves) can go heavier than a pair.
 
+## Pull-up tower
+
+Pick **Power tower** on Plan settings if you have one (a pull-up bar with a dip station and a
+knee-raise back pad, saved as `Power Tower` in Notion). Its moves then show up under **Edit
+workouts → Add an exercise**, next to the dumbbell ones, and in **Exercise guides**:
+
+| Move | Starts at | What it's for |
+| --- | --- | --- |
+| Dead hang | 2 × 15–45 s | Grip and shoulders; a gentle hang often eases the lower back |
+| Scapular pull-up | 2 × 6–10 | The first part of a pull-up: shoulder blades only |
+| Assisted pull-up | 3 × 5–10 | A foot on a chair or a band takes some of your weight |
+| Negative pull-up | 3 × 3–6 | Lower yourself slowly from the top: builds the strength for a full one |
+| Pull-up, chin-up | 3 × 3–8 | Strict, no swinging. The angled handles give a palms-facing grip |
+| Vertical knee raise | 3 × 8–15 | Abs, on the back pad; bent knees are kinder to the back than straight legs |
+| Dip support hold | 2 × 10–30 s | The top of a dip, held: the step before dips |
+| Dip | 3 × 4–10 | Triceps and chest; stop at upper arms level with the handles |
+| Push-up on handles | 3 × 6–15 | On the base's handles: straighter wrists, a little deeper |
+
+They're bodyweight moves, so they progress by reps or seconds, then by the next harder version:
+dead hang → scapular pull-ups → assisted → negatives → pull-ups, and support hold → dips. The
+photos are from free-exercise-db; the dead hang is a drawing.
+
 ## Notion setup
 
 The app talks to Notion with an **internal integration token**. This is the one step that

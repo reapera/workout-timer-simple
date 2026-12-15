@@ -220,9 +220,9 @@ describe("training storage", () => {
     const session = sessionFor(await load(), "session-0003-abcdef");
     await training.recordSession(session);
 
-    await training.updateProgramme({ ...input, equipment: { ...DEFAULT_EQUIPMENT, bench: true, handleWeight: 2.5 } });
+    await training.updateProgramme({ ...input, equipment: { ...DEFAULT_EQUIPMENT, bench: true, tower: true, handleWeight: 2.5 } });
     const data = await load();
-    expect(data.programme.equipment).toMatchObject({ bench: true, handleWeight: 2.5 });
+    expect(data.programme.equipment).toMatchObject({ bench: true, tower: true, handleWeight: 2.5 });
     const press = data.slots.find((slot) => slot.order === 2 && slot.workout === "A");
     expect(press).toMatchObject({ exerciseId: "bench-press", weight: 5 });
   });

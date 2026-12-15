@@ -19,6 +19,7 @@ export const DEFAULT_EQUIPMENT: Equipment = {
   ],
   platesPerSide: 3,
   bench: false,
+  tower: false,
 };
 
 export type Loading = {

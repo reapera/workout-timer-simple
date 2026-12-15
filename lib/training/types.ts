@@ -27,6 +27,8 @@ export type Equipment = {
   /** How many plates fit on each end of one handle. */
   platesPerSide: number;
   bench: boolean;
+  /** A power tower: pull-up bar, dip station and knee-raise back pad. */
+  tower: boolean;
 };
 
 export type Level = "beginner" | "intermediate";

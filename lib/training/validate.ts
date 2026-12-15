@@ -76,6 +76,7 @@ export function parseEquipment(input: unknown): Equipment {
     plates,
     platesPerSide: Math.round(number(raw.platesPerSide, 1, 8, DEFAULT_EQUIPMENT.platesPerSide)),
     bench: raw.bench === true,
+    tower: raw.tower === true,
   };
 }
 

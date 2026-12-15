@@ -194,6 +194,21 @@ export function SetupForm() {
         </p>
       </Section>
 
+      <Section title="Pull-up tower">
+        <Segmented
+          value={form.equipment.tower ? "yes" : "no"}
+          options={[
+            { value: "no", label: "No tower" },
+            { value: "yes", label: "Power tower" },
+          ]}
+          onChange={(value) => setEquipment({ tower: value === "yes" })}
+        />
+        <p className="mt-2 text-xs text-white/40">
+          A pull-up bar with a dip station and knee-raise pad. It adds pull-ups (with easier steps up to
+          them), dips, knee raises and push-ups on handles to Edit workouts.
+        </p>
+      </Section>
+
       <Section title="About you">
         <Row label="Experience">
           <Segmented

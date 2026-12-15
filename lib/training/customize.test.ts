@@ -89,6 +89,19 @@ describe("exerciseGroups", () => {
     expect(oneHandle.some((exercise) => exercise.load === "pair")).toBe(false);
     expect(canDo(getExercise("bench-press"), { ...DEFAULT_EQUIPMENT, bench: true })).toBe(true);
   });
+
+  it("offers the pull-up tower moves only to tower owners, alongside the dumbbell ones", () => {
+    const ids = (equipment: Equipment) =>
+      exerciseGroups(equipment, { dumbbellOnly: true }).flatMap((group) => group.exercises.map((exercise) => exercise.id));
+    expect(ids(DEFAULT_EQUIPMENT)).not.toContain("pull-up");
+    const tower = ids({ ...DEFAULT_EQUIPMENT, tower: true });
+    for (const id of ["dead-hang", "negative-pull-up", "pull-up", "vertical-knee-raise", "dip", "tower-push-up"]) {
+      expect(tower, id).toContain(id);
+    }
+    // Floor-only bodyweight moves stay out of the dumbbell list.
+    expect(tower).not.toContain("dead-bug");
+    expect(slotUsesDumbbell({ exerciseId: "pull-up", weight: 0 })).toBe(true);
+  });
 });
 
 describe("new exercises' starting targets", () => {

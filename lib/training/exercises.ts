@@ -4,9 +4,9 @@
  * Content lives in code (not Notion) because it is the same for everyone and
  * must work offline at home with no signal. Photos are start/end frames from
  * free-exercise-db (released under the Unlicense). The goblet squat, bird dog,
- * carries, dead bugs and glute bridge are simple drawings made for this app,
- * because that dataset has no photos of them that show the move (or where the
- * dumbbell goes).
+ * carries, dead bugs, glute bridge and dead hang are simple drawings made for
+ * this app, because that dataset has no photos of them that show the move (or
+ * where the dumbbell goes).
  */
 
 export type LoadType =
@@ -64,6 +64,8 @@ export type ExerciseDef = {
   load: LoadType;
   /** One arm or leg at a time: the target applies to each side. */
   perSide?: boolean;
+  /** Equipment beyond dumbbells and a mat: the power tower (pull-up bar, dips, knee raise). */
+  needs?: "tower";
   /** Starts with no dumbbell; weight is added once bodyweight gets easy. */
   bodyweightStart?: boolean;
   /**
@@ -747,6 +749,210 @@ const LIST: ExerciseDef[] = [
     ],
     back: "The dead bug with a light dumbbell: your stomach works harder to keep your back still. Start with the empty handle.",
     video: "dead bug with dumbbell overhead",
+  },
+
+  /* ---------------------------------------------------------------- *
+   * Pull-up tower (power tower): bar, dip station, knee-raise pad, push-up handles.
+   * Bodyweight moves, so progress is more reps or more seconds, then the next
+   * harder version: dead hang → scapular pull-up → assisted → negatives → pull-ups.
+   * ---------------------------------------------------------------- */
+  {
+    id: "dead-hang",
+    name: "Dead hang",
+    pattern: "pull",
+    kind: "timed",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 2, seconds: [15, 45], rest: 60 },
+    muscles: ["Grip", "Shoulders", "Upper back"],
+    images: drawing("dead-hang"),
+    imageNote: "Start relaxed, then gently pull your shoulders down away from your ears: an \"active\" hang.",
+    cues: [
+      "Step up on the base, grip the bar a little wider than your shoulders and lift your feet off.",
+      "Hang with straight arms. Let your body be long and still; don't swing.",
+      "Gently draw your shoulders down away from your ears and keep your ribs down.",
+      "Step back onto the base to finish — never drop.",
+    ],
+    mistakes: ["Swinging or kicking.", "Letting go and dropping to the floor."],
+    back: "Many people with back pain find a short, relaxed hang eases their lower back. Keep it gentle and step down if anything pinches.",
+    video: "dead hang pull up bar beginner",
+  },
+  {
+    id: "scapular-pull-up",
+    name: "Scapular pull-up",
+    pattern: "pull",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 2, reps: [6, 10], rest: 60 },
+    muscles: ["Upper back", "Lats", "Grip"],
+    images: photos("scapular-pull-up"),
+    cues: [
+      "Hang from the bar with straight arms.",
+      "Without bending your elbows, pull your shoulder blades down and together so your body rises a few centimetres.",
+      "Hold a second, then lower back to a relaxed hang slowly.",
+    ],
+    mistakes: ["Bending the elbows — it's a small move from the shoulders only.", "Swinging the legs."],
+    back: "Keep your legs still and your stomach lightly braced so your lower back doesn't arch.",
+    video: "scapular pull up tutorial",
+  },
+  {
+    id: "assisted-pull-up",
+    name: "Assisted pull-up",
+    pattern: "pull",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [5, 10], rest: 90 },
+    muscles: ["Lats", "Upper back", "Biceps"],
+    images: photos("assisted-pull-up"),
+    imageNote: "The photo uses a resistance band. Without one, rest one foot on a sturdy chair behind you and push only as much as you need.",
+    cues: [
+      "Grip the bar (or the angled handles, palms facing — easiest on the shoulders).",
+      "Put one foot on a chair, or kneel in a band looped over the bar.",
+      "Pull your chest towards the bar, using your foot or the band just enough to finish the rep.",
+      "Lower slowly to straight arms.",
+    ],
+    mistakes: ["Pushing mostly with the leg.", "Shrugging up to the ears."],
+    back: "Keep your ribs down and your legs under you, without arching your lower back to reach the bar.",
+    video: "assisted pull up chair beginner",
+  },
+  {
+    id: "negative-pull-up",
+    name: "Negative pull-up",
+    pattern: "pull",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [3, 6], rest: 90 },
+    muscles: ["Lats", "Upper back", "Biceps"],
+    images: photos("negative-pull-up"),
+    imageNote: "Only the lowering half: start at the top, finish hanging.",
+    cues: [
+      "Step up from the base or a chair so your chin is over the bar.",
+      "Lift your feet and lower yourself as slowly as you can — aim for 3 to 5 seconds.",
+      "Step back up to the top for the next rep instead of pulling.",
+    ],
+    mistakes: ["Dropping the last part fast.", "Jumping up and swinging."],
+    back: "Climb up carefully from the base; no jumping. Keep your legs still and your stomach braced.",
+    video: "negative pull up eccentric beginner",
+  },
+  {
+    id: "pull-up",
+    name: "Pull-up",
+    pattern: "pull",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [3, 8], rest: 120 },
+    muscles: ["Lats", "Upper back", "Biceps"],
+    images: photos("pull-up"),
+    cues: [
+      "Grip the bar a little wider than your shoulders, palms facing away — or the angled handles, palms facing each other.",
+      "From a still, straight-arm hang, pull your shoulders down, then your chest towards the bar.",
+      "Chin over the bar, then lower all the way under control.",
+    ],
+    mistakes: ["Kicking or swinging to get up.", "Half reps that stop before the arms are straight."],
+    back: "Strict reps only — swinging (kipping) throws the strain onto your lower back.",
+    video: "how to do a pull up beginner form",
+  },
+  {
+    id: "chin-up",
+    name: "Chin-up",
+    pattern: "pull",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [3, 8], rest: 120 },
+    muscles: ["Lats", "Biceps", "Upper back"],
+    images: photos("chin-up"),
+    cues: [
+      "Grip the bar shoulder-width with palms facing you.",
+      "Pull until your chin passes the bar, elbows driving down to your sides.",
+      "Lower slowly to straight arms.",
+    ],
+    mistakes: ["Swinging.", "Craning the neck to get the chin over."],
+    back: "Usually a little easier than a pull-up. Same rule: legs still, no kipping.",
+    video: "chin up form beginner",
+  },
+  {
+    id: "vertical-knee-raise",
+    name: "Vertical knee raise",
+    pattern: "core",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [8, 15], rest: 60 },
+    muscles: ["Abs", "Hip flexors"],
+    images: photos("vertical-knee-raise"),
+    imageNote: "On the tower's back pad with forearms on the arm rests (the \"captain's chair\").",
+    cues: [
+      "Step up, back flat against the pad, forearms on the rests, legs hanging.",
+      "Breathe out and bring your knees up towards your chest, curling your pelvis up at the top.",
+      "Lower slowly until your legs hang straight — no swinging.",
+    ],
+    mistakes: ["Swinging the legs up with momentum.", "Arching your back off the pad."],
+    back: "Keep your lower back pressed into the pad and stop at hip height if it pulls on your back. Bent knees are much kinder to the back than straight-leg raises.",
+    video: "captain's chair knee raise form",
+  },
+  {
+    id: "dip-support-hold",
+    name: "Dip support hold",
+    pattern: "push",
+    kind: "timed",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 2, seconds: [10, 30], rest: 60 },
+    muscles: ["Triceps", "Shoulders", "Chest"],
+    images: photos("dip-support-hold"),
+    imageNote: "Step between the dip handles, then hold the top position with straight arms.",
+    cues: [
+      "Grip the dip handles and press up until your arms are straight, feet off the base.",
+      "Push the handles down, shoulders away from your ears, body upright.",
+      "Hold, then step back down.",
+    ],
+    mistakes: ["Shoulders shrugging up.", "Bent, wobbly elbows."],
+    back: "Stay tall with your stomach lightly braced; bend your knees if your feet touch the base.",
+    video: "dip support hold beginner",
+  },
+  {
+    id: "dip",
+    name: "Dip",
+    pattern: "push",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [4, 10], rest: 90 },
+    muscles: ["Triceps", "Chest", "Shoulders"],
+    images: photos("dip"),
+    cues: [
+      "Start at the top of a support hold, arms straight.",
+      "Bend your elbows and lower until your upper arms are about level with the handles — no deeper.",
+      "Press back up to straight arms.",
+    ],
+    mistakes: ["Going too deep, which strains the shoulders.", "Flaring the elbows wide."],
+    back: "Keep your body fairly upright and your knees bent behind you. Skip dips if your shoulders ache; push-ups work the same muscles.",
+    video: "parallel bar dips beginner form",
+  },
+  {
+    id: "tower-push-up",
+    name: "Push-up on handles",
+    pattern: "push",
+    kind: "reps",
+    load: "none",
+    needs: "tower",
+    prescription: { sets: 3, reps: [6, 15], rest: 60 },
+    muscles: ["Chest", "Triceps", "Shoulders", "Core"],
+    images: photos("tower-push-up"),
+    imageNote: "Use the push-up handles on the tower's base: wrists stay straight and you can go a little deeper.",
+    cues: [
+      "Hands on the base handles, body in a straight line from head to heels.",
+      "Lower your chest between the handles, elbows angled back about 45°.",
+      "Push back up without letting your hips sag. Too hard? Do them from your knees.",
+    ],
+    mistakes: ["Hips sagging or piking up.", "Flaring the elbows straight out."],
+    back: "Squeeze your glutes and keep your ribs down so your lower back doesn't sag.",
+    video: "push up handles proper form",
   },
 
   /* ---------------------------------------------------------------- *

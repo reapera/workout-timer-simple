@@ -31,6 +31,21 @@ const GROUPS = [
     ],
   },
   {
+    title: "Pull-up tower",
+    ids: [
+      "dead-hang",
+      "scapular-pull-up",
+      "assisted-pull-up",
+      "negative-pull-up",
+      "pull-up",
+      "chin-up",
+      "vertical-knee-raise",
+      "dip-support-hold",
+      "dip",
+      "tower-push-up",
+    ],
+  },
+  {
     title: "Harder variations",
     ids: ["bulgarian-split-squat", "single-leg-rdl", "single-leg-glute-bridge"],
   },

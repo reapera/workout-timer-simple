@@ -17,11 +17,17 @@ export const DUMBBELL_VERSION: Readonly<Record<string, string>> = {
   "side-plank": "suitcase-carry",
 };
 
-/** Two-dumbbell moves need two handles; the bench press needs a bench. */
+/** Two-dumbbell moves need two handles; the bench press needs a bench; tower moves need the tower. */
 export function canDo(exercise: ExerciseDef, equipment: Equipment): boolean {
   if (exercise.load === "pair" && equipment.handles < 2) return false;
   if (exercise.id === "bench-press" && !equipment.bench) return false;
+  if (exercise.needs === "tower" && !equipment.tower) return false;
   return true;
+}
+
+/** Trains with equipment you own: a dumbbell or the pull-up tower, not just the floor. */
+export function usesEquipment(exercise: Pick<ExerciseDef, "load" | "needs">): boolean {
+  return exercise.load !== "none" || exercise.needs === "tower";
 }
 
 /** The programme's own exercise behind an equipment-specific variant. */
@@ -53,9 +59,11 @@ export function substitute(exerciseId: string, equipment: Equipment): string {
   return exerciseId;
 }
 
-/** Uses a dumbbell today: not bodyweight-only, and not still at bodyweight. */
+/** Uses a dumbbell (or the tower) today: not floor-only, and not still at bodyweight. */
 export function slotUsesDumbbell(slot: Pick<Slot, "exerciseId" | "weight">): boolean {
-  return getExercise(slot.exerciseId).load !== "none" && slot.weight !== 0;
+  const exercise = getExercise(slot.exerciseId);
+  if (exercise.needs === "tower") return true;
+  return exercise.load !== "none" && slot.weight !== 0;
 }
 
 /** Changes that make every exercise a dumbbell one. Empty when they all are. */
@@ -98,7 +106,7 @@ export function exerciseGroups(
           exercise.pattern === pattern &&
           !exclude.has(exercise.id) &&
           canDo(exercise, equipment) &&
-          (!options.dumbbellOnly || exercise.load !== "none"),
+          (!options.dumbbellOnly || usesEquipment(exercise)),
       ),
     }))
     .filter((group) => group.exercises.length > 0);

@@ -738,7 +738,7 @@ function PickerSheet({
           onChange={(event) => setDumbbellOnly(event.target.checked)}
           className="h-5 w-5 accent-[var(--color-work)]"
         />
-        Dumbbell exercises only
+        {equipment.tower ? "Dumbbell and tower exercises only" : "Dumbbell exercises only"}
       </label>
       {current && (
         <p className="mt-3 text-xs text-white/45">
