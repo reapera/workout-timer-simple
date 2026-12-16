@@ -34,3 +34,13 @@ describe("formatNextStep", () => {
     );
   });
 });
+
+describe("formatNextStep for the pull-up steps", () => {
+  it("names the next move", () => {
+    const step = { kind: "move" as const, target: 6, exerciseId: "pull-up" };
+    expect(formatNextStep(step, getExercise("negative-pull-up"))).toBe("6 reps every set → pull-up");
+    expect(formatNextStep(step, getExercise("negative-pull-up"), { long: true })).toBe(
+      "Get 6 reps on every set and you're ready for the next step: pull-up (swap it in Edit workouts).",
+    );
+  });
+});

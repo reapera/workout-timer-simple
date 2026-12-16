@@ -1,5 +1,5 @@
 import { snapDown, stepDown, stepUp } from "./equipment";
-import type { ExerciseDef } from "./exercises";
+import { getExercise, STEP_UP, type ExerciseDef } from "./exercises";
 import { formatKg } from "./format";
 import type { ExerciseLog, SetResult, Slot } from "./types";
 
@@ -225,6 +225,8 @@ function decideBodyweight(slot: Slot, log: ExerciseLog, current: SlotState): Dec
     return { outcome: "hold", next: current, message: "Go gentler next time — make the movement smaller" };
   }
   if (topHit) {
+    const step = STEP_UP[slot.exerciseId];
+    if (step) return { outcome: "hold", next: current, message: `Top of the range — ready for ${getExercise(step).name.toLowerCase()}` };
     return { outcome: "hold", next: current, message: "Top of the range — slow every rep down" };
   }
   return { outcome: "hold", next: current, message: "Aim for one more rep next time" };
@@ -255,7 +257,9 @@ function decideTimed(slot: Slot, log: ExerciseLog, current: SlotState): Decision
   }
   if (completed) {
     if (target >= ceiling) {
-      return { outcome: "hold", next: { ...current, stalls: 0 }, message: `Top target reached — ${target} s` };
+      const step = STEP_UP[slot.exerciseId];
+      const ready = step ? ` — ready for ${getExercise(step).name.toLowerCase()}` : "";
+      return { outcome: "hold", next: { ...current, stalls: 0 }, message: `Top target reached — ${target} s${ready}` };
     }
     const seconds = Math.min(ceiling, target + SECONDS_STEP);
     return {
@@ -336,7 +340,9 @@ export type NextStep =
   /** The next dumbbell is a big jump: meet `target` on every set and the next session aims for `reps` first. */
   | { kind: "reps"; target: number; reps: number }
   /** Hold or carry for `target` on every set and the next session is `seconds` long. */
-  | { kind: "seconds"; target: number; seconds: number };
+  | { kind: "seconds"; target: number; seconds: number }
+  /** A bodyweight step that's done once `target` is met: move on to `exerciseId` (see STEP_UP). */
+  | { kind: "move"; target: number; exerciseId: string };
 
 /**
  * What a session that meets every target would earn: the goal to show before
@@ -366,6 +372,14 @@ export function nextStep(
   const { outcome, next } = decide(slot, exercise, everyTarget, ladder);
 
   if (outcome === "stretch") return { kind: "reps", target, reps: (slot.repMax ?? 0) + next.stretch };
+  // Bodyweight steps on the way to a pull-up: the goal at the top is the next step.
+  const moveOn = STEP_UP[slot.exerciseId];
+  if (moveOn && (outcome !== "up" || !timed)) {
+    const ceiling = timed ? (slot.maxSeconds ?? target) : null;
+    if (!timed || target >= (ceiling ?? target)) {
+      return { kind: "move", target: timed ? (ceiling ?? target) : target, exerciseId: moveOn };
+    }
+  }
   if (outcome !== "up") return null;
   if (next.weight !== null && next.weight !== planned.weight) {
     return { kind: "weight", target, weight: next.weight, seconds: timed ? next.seconds : null };

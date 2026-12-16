@@ -339,3 +339,26 @@ describe("nextStep", () => {
     expect(nextStep(slot({ weight: top, stretch: 6 }), goblet, ladder(), { sets: 3, weight: top })).toBeNull();
   });
 });
+
+describe("the road to a pull-up", () => {
+  const negative = getExercise("negative-pull-up");
+  const hang = getExercise("dead-hang");
+  const negativeSlot = slot({ exerciseId: "negative-pull-up", weight: 0, repMin: 3, repMax: 6 });
+  const hangSlot = (seconds: number) =>
+    slot({ exerciseId: "dead-hang", weight: 0, repMin: null, repMax: null, sets: 2, seconds, maxSeconds: 45 });
+
+  it("points at the next step once the top of the range is met", () => {
+    expect(nextStep(negativeSlot, negative, [0], { sets: 3, weight: 0 })).toEqual({ kind: "move", target: 6, exerciseId: "pull-up" });
+    expect(decide(negativeSlot, negative, log([6, 6, 6], 0), [0]).message).toBe("Top of the range — ready for pull-up");
+  });
+
+  it("builds a hang up in seconds first, then moves on", () => {
+    expect(nextStep(hangSlot(30), hang, [0], { sets: 2, weight: 0 })).toEqual({ kind: "seconds", target: 30, seconds: 35 });
+    expect(nextStep(hangSlot(45), hang, [0], { sets: 2, weight: 0 })).toEqual({ kind: "move", target: 45, exerciseId: "scapular-pull-up" });
+  });
+
+  it("stops at the pull-up itself", () => {
+    const pullUp = slot({ exerciseId: "pull-up", weight: 0, repMin: 3, repMax: 8 });
+    expect(nextStep(pullUp, getExercise("pull-up"), [0], { sets: 3, weight: 0 })).toBeNull();
+  });
+});

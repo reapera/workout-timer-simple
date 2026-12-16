@@ -1,5 +1,5 @@
 import { trimNumber } from "./equipment";
-import type { ExerciseDef } from "./exercises";
+import { getExercise, type ExerciseDef } from "./exercises";
 import type { NextStep } from "./progression";
 
 /** "8.5 kg", or "bodyweight" for 0. */
@@ -43,6 +43,7 @@ export function formatNextStep(
     const goal = timed ? `${step.target} s every set` : `${step.target} reps every set`;
     if (step.kind === "weight") return `${goal} → ${trimNumber(step.weight)} kg`;
     if (step.kind === "seconds") return `${goal} → ${step.seconds} s`;
+    if (step.kind === "move") return `${goal} → ${getExercise(step.exerciseId).name.toLowerCase()}`;
     return `${goal} → aim for ${step.reps}`;
   }
   const goal = timed
@@ -53,6 +54,9 @@ export function formatNextStep(
     return `${goal} and next time goes up to ${trimNumber(step.weight)} kg${each}${restart}.`;
   }
   if (step.kind === "seconds") return `${goal} and next time is ${step.seconds} s.`;
+  if (step.kind === "move") {
+    return `${goal} and you're ready for the next step: ${getExercise(step.exerciseId).name.toLowerCase()} (swap it in Edit workouts).`;
+  }
   return `${goal} and next time aims for ${step.reps} — the next dumbbell up is a big jump.`;
 }
 

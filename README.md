@@ -235,7 +235,10 @@ workouts → Add an exercise**, next to the dumbbell ones, and in **Exercise gui
 | Push-up on handles | 3 × 6–15 | On the base's handles: straighter wrists, a little deeper |
 
 They're bodyweight moves, so they progress by reps or seconds, then by the next harder version:
-dead hang → scapular pull-ups → assisted → negatives → pull-ups, and support hold → dips. The
+dead hang → scapular pull-ups → assisted → negatives → pull-ups, and support hold → dips. Once a
+step's top target is met on every set, Today and the set screen show the next step as the goal
+(e.g. **↑ 6 reps every set → pull-up**) and the finish screen says you're ready for it; you swap
+it in Edit workouts. The
 photos are from free-exercise-db; the dead hang is a drawing.
 
 ## Notion setup

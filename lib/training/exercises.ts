@@ -1087,6 +1087,18 @@ export const EXERCISE_LIST: readonly ExerciseDef[] = LIST;
  * Where to go once a lift has topped out on your dumbbells: a variation that
  * makes the same weight much harder (one leg, one arm).
  */
+/**
+ * The road to a pull-up (and to dips): once a step's targets are met on every
+ * set, the next one is shown as the goal. Swapping is up to you, in Edit workouts.
+ */
+export const STEP_UP: Readonly<Record<string, string>> = {
+  "dead-hang": "scapular-pull-up",
+  "scapular-pull-up": "assisted-pull-up",
+  "assisted-pull-up": "negative-pull-up",
+  "negative-pull-up": "pull-up",
+  "dip-support-hold": "dip",
+};
+
 export const HARDER: Readonly<Record<string, string>> = {
   "goblet-squat": "bulgarian-split-squat",
   "split-squat": "bulgarian-split-squat",
